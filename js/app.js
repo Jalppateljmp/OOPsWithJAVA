@@ -1,6 +1,6 @@
 /* =====================================================================
    OOPs With JAVA — Main SPA Controller
-   Built by 26CE064 (Jalp) | ragnoblade07@gmail.com
+   Built by 26CE064 | ragnoblade07@gmail.com
    Self-contained vanilla JS, works 100% offline via file:// or static host.
    ===================================================================== */
 (function () {
@@ -10,7 +10,7 @@
   const UNITS = DATA.theoryUnits || [];
   const PRACTICALS = DATA.practicals || [];
   const CHEATSHEET = DATA.cheatsheetTabs || [];
-  const META = DATA.meta || { author: "26CE064 (Jalp)", email: "ragnoblade07@gmail.com" };
+  const META = DATA.meta || { author: "26CE064", email: "ragnoblade07@gmail.com" };
   const Store = window.HubStore;
   const HL = window.JavaHL;
   const V = window.OOPVisuals || {
@@ -387,7 +387,7 @@
               </svg>
             </div>
             <div class="author-info">
-              <strong>26CE064 (Jalp)</strong>
+              <strong>26CE064</strong>
               <span>B.Tech Computer Engineering &middot; CSPIT, CHARUSAT</span>
             </div>
           </div>

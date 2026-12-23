@@ -9,7 +9,7 @@ window.OOP_DATA.meta = {
   courseCode: "CEUE203",
   courseTitle: "Object-Oriented Programming in Java",
   university: "CHARUSAT • CSPIT CE Dept",
-  author: "26CE064 (Jalp)",
+  author: "26CE064",
   email: "ragnoblade07@gmail.com",
   academicYear: "2026-27"
 };
