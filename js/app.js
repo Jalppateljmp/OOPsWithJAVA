@@ -159,18 +159,42 @@
   }
 
   /* -------------------- Routing -------------------- */
+  function resolvePracSub(sub) {
+    if (!sub) return null;
+    const raw = String(sub).trim().toLowerCase();
+    if (PRAC_MAP[raw]) return PRAC_MAP[raw];
+    const numMatch = raw.match(/^p?0*(\d+)$/);
+    if (numMatch && PRAC_MAP[Number(numMatch[1])]) return PRAC_MAP[Number(numMatch[1])];
+    return null;
+  }
+
   function navigate(hash, push = true) {
     const clean = (hash || "#home").replace(/^#/, "");
     const parts = clean.split("/");
-    const main = parts[0] || "home";
+    let main = (parts[0] || "home").toLowerCase();
     const sub = parts[1] || null;
+    let normalizedHash = clean;
+
+    // Normalize singular #practical and #practical/* to #practicals/*
+    if (main === "practical") {
+      main = "practicals";
+      const matched = resolvePracSub(sub);
+      normalizedHash = matched ? `practicals/${matched.id}` : "practicals";
+      if (window.location.hash !== `#${normalizedHash}`) {
+        history.replaceState(null, "", `#${normalizedHash}`);
+      }
+      push = false;
+    }
 
     if (main === "theory") {
       ui.route = "theory";
       if (sub && TOPIC_MAP[sub]) {
         ui.activeTopicId = sub;
-      } else if (Store.get().lastTopicId && TOPIC_MAP[Store.get().lastTopicId]) {
-        ui.activeTopicId = Store.get().lastTopicId;
+      } else {
+        if (sub) toast(`Topic "${sub}" not found — showing latest topic`);
+        if (Store.get().lastTopicId && TOPIC_MAP[Store.get().lastTopicId]) {
+          ui.activeTopicId = Store.get().lastTopicId;
+        }
       }
       if (ui.activeTopicId) {
         ui.openUnits.add(TOPIC_MAP[ui.activeTopicId].unit.id);
@@ -178,25 +202,27 @@
       }
     } else if (main === "practicals") {
       ui.route = "practicals";
-      if (sub && PRAC_MAP[sub]) {
-        const p = PRAC_MAP[sub];
-        if (ui.activePracId !== p.id) {
+      const matched = resolvePracSub(sub);
+      if (matched) {
+        if (ui.activePracId !== matched.id) {
           ui.activeWsTab = "partB";
           ui.activeFileIdx = 0;
         }
-        ui.activePracId = p.id;
-        Store.setLastPrac(p.id);
+        ui.activePracId = matched.id;
+        Store.setLastPrac(matched.id);
       } else {
+        if (sub) toast(`Practical "${sub}" not found — showing all practicals`);
         ui.activePracId = null;
       }
     } else {
       ui.route = "home";
     }
 
-    if (push && window.location.hash !== `#${clean}`) {
-      history.pushState(null, "", `#${clean}`);
+    if (push && window.location.hash !== `#${normalizedHash}`) {
+      history.pushState(null, "", `#${normalizedHash}`);
     }
 
+    closeMobileNav();
     closeMobileSidebar();
     syncNavChrome();
     renderActiveView();
@@ -322,10 +348,6 @@
           <div class="pin">
             <div class="vframe">
               <div class="fallback"></div>
-              <video autoplay muted loop playsinline preload="auto" poster="assets/ribbons-poster.jpg">
-                <source src="assets/ribbons-loop-1080p.mp4" type="video/mp4">
-                <source src="assets/ribbons-loop-1080p.webm" type="video/webm">
-              </video>
             </div>
           </div>
         </div>
@@ -430,7 +452,8 @@
     const sentence = "OOPs With JAVA turns seven dense lecture units and fourteen lab practicals into *one clear view,* so semester exams and MiniBank vivas feel effortless.";
     quoteWords = [];
     let inSerif = false;
-    sentence.split(" ").forEach((raw) => {
+    sentence.split(" ").forEach((raw, idx) => {
+      if (idx > 0) wordsEl.appendChild(document.createTextNode(" "));
       let cls = "w";
       let clean = raw;
       if (raw.startsWith("*")) { inSerif = true; clean = clean.slice(1); }
@@ -660,9 +683,10 @@
               <strong>Theory Units</strong>
               <span>${UNITS.length} units • ${ALL_TOPICS.length} topics</span>
             </div>
-            <button type="button" class="icon-btn sm" id="collapse-sidebar-btn" title="${collapsed ? "Expand sidebar" : "Collapse sidebar"}" aria-label="Toggle sidebar width">
+            <button type="button" class="icon-btn sm desktop-only" id="collapse-sidebar-btn" title="${collapsed ? "Expand sidebar" : "Collapse sidebar"}" aria-label="Toggle sidebar width">
               ${collapsed ? "»" : "«"}
             </button>
+            <button type="button" class="icon-btn sm mobile-only" id="close-mobile-sidebar-btn" title="Close unit sidebar" aria-label="Close unit sidebar">&times;</button>
           </div>
           <div class="sidebar-filter-bar">
             <button type="button" class="sfilter-btn ${ui.sidebarFilter === "all" ? "active" : ""}" data-sfilter="all">All</button>
@@ -773,6 +797,7 @@
 
     // Bind events
     $("#back-home-from-theory")?.addEventListener("click", () => navigate("#home"));
+    $("#close-mobile-sidebar-btn")?.addEventListener("click", closeMobileSidebar);
     $("#collapse-sidebar-btn")?.addEventListener("click", () => {
       if (window.innerWidth <= 860) {
         closeMobileSidebar();
@@ -1545,14 +1570,36 @@
     }
   }
 
-  /* -------------------- MOBILE SIDEBAR -------------------- */
+  /* -------------------- MOBILE SIDEBAR & NAV DRAWER -------------------- */
   function openMobileSidebar() {
+    closeMobileNav();
     $("#theory-sidebar")?.classList.add("mobile-open");
     $("#sidebar-backdrop").hidden = false;
+    $("#sidebar-mobile-btn")?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("sidebar-open");
   }
   function closeMobileSidebar() {
     $("#theory-sidebar")?.classList.remove("mobile-open");
     $("#sidebar-backdrop").hidden = true;
+    $("#sidebar-mobile-btn")?.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("sidebar-open");
+  }
+  function openMobileNav() {
+    closeMobileSidebar();
+    const drawer = $("#mobile-nav-drawer");
+    const bd = $("#mobile-nav-backdrop");
+    if (drawer) drawer.hidden = false;
+    if (bd) bd.hidden = false;
+    $("#mobile-nav-btn")?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("mobile-nav-open");
+  }
+  function closeMobileNav() {
+    const drawer = $("#mobile-nav-drawer");
+    const bd = $("#mobile-nav-backdrop");
+    if (drawer) drawer.hidden = true;
+    if (bd) bd.hidden = true;
+    $("#mobile-nav-btn")?.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("mobile-nav-open");
   }
 
   /* -------------------- INIT & GLOBAL EVENTS -------------------- */
@@ -1576,9 +1623,6 @@
         btn.addEventListener("click", () => navigate(`#${btn.dataset.route}`));
       }
     });
-    $$("[data-foot-route]").forEach((btn) =>
-      btn.addEventListener("click", () => navigate(`#${btn.dataset.footRoute}`))
-    );
     $("#nav-reviews-btn")?.addEventListener("click", () => {
       if (ui.route !== "home") navigate("#home");
       setTimeout(() => $("#reviews")?.scrollIntoView({ behavior: "smooth" }), 60);
@@ -1586,7 +1630,6 @@
 
     // Cheatsheet modal
     $("#nav-cheatsheet-btn")?.addEventListener("click", openCheatsheet);
-    $("#foot-cheatsheet-btn")?.addEventListener("click", openCheatsheet);
     $("#cheatsheet-close")?.addEventListener("click", closeCheatsheet);
     $("#cheatsheet-modal")?.addEventListener("click", (e) => {
       if (e.target.id === "cheatsheet-modal") closeCheatsheet();
@@ -1647,6 +1690,22 @@
       }
     });
 
+    // Mobile nav drawer toggle
+    $("#mobile-nav-btn")?.addEventListener("click", () => {
+      if ($("#mobile-nav-drawer").hidden) openMobileNav();
+      else closeMobileNav();
+    });
+    $("#mobile-nav-backdrop")?.addEventListener("click", closeMobileNav);
+    $("#mob-reviews-btn")?.addEventListener("click", () => {
+      closeMobileNav();
+      if (ui.route !== "home") navigate("#home");
+      setTimeout(() => $("#reviews")?.scrollIntoView({ behavior: "smooth" }), 60);
+    });
+    $("#mob-cheatsheet-btn")?.addEventListener("click", () => {
+      closeMobileNav();
+      openCheatsheet();
+    });
+
     // Keyboard shortcuts: Ctrl/Cmd+K or '/' opens search; Escape closes overlays
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
@@ -1660,6 +1719,7 @@
         closeSearchModal();
         closeCheatsheet();
         closeMobileSidebar();
+        closeMobileNav();
         $("#progress-popover").hidden = true;
       }
     });
@@ -1675,7 +1735,10 @@
 
     // Passive rAF-throttled scroll parallax + word reveal
     window.addEventListener("scroll", onScrollRaf, { passive: true });
-    window.addEventListener("resize", onScrollRaf, { passive: true });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) closeMobileNav();
+      onScrollRaf();
+    }, { passive: true });
 
     // Browser back/forward
     window.addEventListener("popstate", () => navigate(window.location.hash || "#home", false));
