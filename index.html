@@ -214,7 +214,7 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 160;
       background: rgba(0, 0, 0, .72);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -229,8 +229,9 @@
       -webkit-backdrop-filter: none;
       border-bottom-color: transparent;
     }
-    body.is-home.scrolled .topbar {
-      background: rgba(0, 0, 0, .78);
+    body.is-home.scrolled .topbar,
+    body.mobile-nav-open .topbar {
+      background: rgba(0, 0, 0, .88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom-color: var(--hairline);
@@ -386,9 +387,12 @@
     }
     .mobile-nav-drawer {
       position: fixed;
-      top: 62px;
+      top: 58px;
       left: 12px;
       right: 12px;
+      max-height: calc(100vh - 72px);
+      max-height: calc(100dvh - 72px);
+      overflow-y: auto;
       background: rgba(13, 13, 15, .96);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -1107,7 +1111,8 @@
     /* Navbar Light */
     html[data-theme="light"] .topbar { background: rgba(250, 250, 250, .86); }
     html[data-theme="light"] body.is-home .topbar { background: transparent; }
-    html[data-theme="light"] body.is-home.scrolled .topbar { background: rgba(250, 250, 250, .9); border-bottom-color: var(--hairline); }
+    html[data-theme="light"] body.is-home.scrolled .topbar,
+    html[data-theme="light"] body.mobile-nav-open .topbar { background: rgba(250, 250, 250, .94); border-bottom-color: var(--hairline); }
     html[data-theme="light"] .brand-name { color: #0A0A0A; }
     html[data-theme="light"] .brand svg rect { fill: #0A0A0A; }
     html[data-theme="light"] .brand svg path { stroke: #FFFFFF; }
@@ -1180,7 +1185,7 @@
     html[data-theme="light"] .foot-links a:hover,
     html[data-theme="light"] .foot-links button:hover { color: #0A0A0A; }
   </style>
-  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/main.css?v=20261224">
 </head>
 <body class="is-home">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -1318,9 +1323,9 @@
   <script src="data/practicals-part2.js"></script>
 
   <!-- Core Modules -->
-  <script src="js/highlighter.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/visuals.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/highlighter.js?v=20261224"></script>
+  <script src="js/storage.js?v=20261224"></script>
+  <script src="js/visuals.js?v=20261224"></script>
+  <script src="js/app.js?v=20261224"></script>
 </body>
 </html>

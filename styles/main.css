@@ -657,7 +657,7 @@ details.qa-item[open] summary { border-bottom: 1px solid var(--hairline); }
   .desktop-only { display: none !important; }
   .mobile-only { display: inline-grid; }
   .theory-layout, .theory-layout.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
-  .theory-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: min(310px, 86vw); max-height: 100vh; border-radius: 0; z-index: 220; transform: translateX(-105%); transition: transform .22s ease; }
+  .theory-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: min(310px, 86vw); height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; z-index: 220; transform: translateX(-105%); transition: transform .22s ease; pointer-events: auto; }
   .theory-sidebar.mobile-open { transform: translateX(0); z-index: 220; }
   .topic-article, .prac-ws { padding: 20px 16px; }
   .quick-trio, .lab-mem-grid, .pool-visual, .pool-results { grid-template-columns: 1fr; }
